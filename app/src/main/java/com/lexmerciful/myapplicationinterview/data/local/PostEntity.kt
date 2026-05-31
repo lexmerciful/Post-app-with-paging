@@ -1,4 +1,4 @@
-package com.lexmerciful.myapplicationinterview.data
+package com.lexmerciful.myapplicationinterview.data.local
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -10,11 +10,4 @@ data class PostEntity(
     val completed: Boolean,
     val liked: Boolean = false,
     val imageUrl: String? = null
-)
-
-@Entity(tableName = "remote_keys")
-data class RemoteKeys(
-    @PrimaryKey val postId: Int,
-    val prevKey: Int?,
-    val nextKey: Int?
 )

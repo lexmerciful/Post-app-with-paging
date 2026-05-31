@@ -46,24 +46,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import coil.compose.AsyncImage
-import com.lexmerciful.myapplicationinterview.MyApplication
-import com.lexmerciful.myapplicationinterview.data.PostEntity
+import com.lexmerciful.myapplicationinterview.data.local.PostEntity
 import com.lexmerciful.myapplicationinterview.viewmodel.PostViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PostScreen() {
-    val context = LocalContext.current.applicationContext as MyApplication
-    val viewModel: PostViewModel = viewModel(
-        factory = PostViewModel.provideFactory(context.appContainer.postRepository)
-    )
+    val viewModel: PostViewModel = hiltViewModel()
 
     val lazyPagingItems = viewModel.posts.collectAsLazyPagingItems()
     val refreshState = lazyPagingItems.loadState.refresh
