@@ -8,6 +8,7 @@ import androidx.paging.cachedIn
 import com.lexmerciful.myapplicationinterview.data.PostEntity
 import com.lexmerciful.myapplicationinterview.repo.PostRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 
 class PostViewModel(private val postRepository: PostRepository) : ViewModel() {
 
@@ -15,6 +16,11 @@ class PostViewModel(private val postRepository: PostRepository) : ViewModel() {
         .getPosts()
         .cachedIn(viewModelScope)
 
+    fun toggleLike(postId: Int, liked: Boolean) {
+        viewModelScope.launch {
+            postRepository.updateLikeStatus(postId, liked)
+        }
+    }
 
     companion object {
         fun provideFactory(postRepository: PostRepository): ViewModelProvider.Factory =

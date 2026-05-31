@@ -20,10 +20,14 @@ interface PostDao {
     @Query("UPDATE posts SET liked = :liked WHERE id = :postId")
     suspend fun updatePostLikedStatus(postId: Int, liked: Boolean)
 
+    @Query("SELECT id FROM posts WHERE liked = 1")
+    suspend fun getLikedPostIds(): List<Int>
+
     @Query("DELETE FROM posts")
     suspend fun clearAll()
 }
 
+@Dao
 interface RemoteKeysDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(remoteKeys: List<RemoteKeys>)

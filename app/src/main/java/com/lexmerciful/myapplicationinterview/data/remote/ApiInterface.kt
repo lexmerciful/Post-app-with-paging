@@ -5,9 +5,9 @@ import retrofit2.http.GET
 import retrofit2.http.Query
 
 interface ApiInterface {
-    @GET("/tasks")
+    @GET("/posts")
     suspend fun getPosts(
         @Query("page") page: Int,
         @Query("limit") limit: Int
-    ): List<PostEntity>
+    ): List<PostDto>
 }

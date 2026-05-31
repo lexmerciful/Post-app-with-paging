@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.Flow
 interface PostRepository {
     fun getPosts(): Flow<PagingData<PostEntity>>
 
-    fun updateLikeStatus(postId: Int, liked: Boolean)
+    suspend fun updateLikeStatus(postId: Int, liked: Boolean)
 }
 
 class PostRepositoryImpl(
@@ -33,7 +33,7 @@ class PostRepositoryImpl(
         }.flow
     }
 
-    override fun updateLikeStatus(postId: Int, liked: Boolean) {
-        TODO("Not yet implemented")
+    override suspend fun updateLikeStatus(postId: Int, liked: Boolean) {
+        database.postDao.updatePostLikedStatus(postId, liked)
     }
 }

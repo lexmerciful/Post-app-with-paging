@@ -9,7 +9,6 @@ import com.lexmerciful.myapplicationinterview.data.PostEntity
 import com.lexmerciful.myapplicationinterview.data.RemoteKeys
 import com.lexmerciful.myapplicationinterview.data.remote.ApiInterface
 import com.lexmerciful.myapplicationinterview.data.room.AppDatabase
-import java.io.IOException
 
 @OptIn(ExperimentalPagingApi::class)
 class PostRemoteMediator(
@@ -37,9 +36,13 @@ class PostRemoteMediator(
             val apiResponse = apiInterface.getPosts(page, state.config.pageSize)
 
             database.withTransaction {
-                if (loadType == LoadType.REFRESH) {
-                    database.remoteKeysDao.clearAll()
-                    database.postDao.clearAll()
+                val likedIds = if (loadType == LoadType.REFRESH) {
+                    database.postDao.getLikedPostIds().toHashSet().also {
+                        database.remoteKeysDao.clearAll()
+                        database.postDao.clearAll()
+                    }
+                } else {
+                    emptySet()
                 }
 
                 val pKey = if (page == 1) null else page - 1
@@ -51,16 +54,16 @@ class PostRemoteMediator(
                 val postEntities = apiResponse.map { postDto ->
                     PostEntity(
                         id = postDto.id,
-                        title = postDto.title,
-                        completed = postDto.completed,
-                        imageUrl = "https://placehold.co/600x400@2x.png",
-                        liked = false
+                        title = postDto.name,
+                        imageUrl = postDto.avatar,
+                        liked = postDto.id in likedIds,
+                        completed = false
                     )
                 }
 
-                    database.remoteKeysDao.insertAll(keys)
-                    database.postDao.insertAll(postEntities)
-                }
+                database.remoteKeysDao.insertAll(keys)
+                database.postDao.insertAll(postEntities)
+            }
             return MediatorResult.Success(endOfPaginationReached = apiResponse.isEmpty())
             } catch (ex: Exception) {
                 return MediatorResult.Error(ex)
